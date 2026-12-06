@@ -209,6 +209,29 @@ public class ConfigTests : IDisposable
     }
 
     [Fact]
+    public void The_name_old_releases_wrote_is_dropped_on_load()
+    {
+        var path = Path_("legacy-name.json");
+        File.WriteAllText(path, """{ "ProductString": "One Handle MasCon for Nintendo Switch" }""");
+
+        var cfg = Config.Load(path);
+
+        Assert.Null(cfg.ProductString);
+        Assert.Equal(Zuiki.ProductName, cfg.ResolveDevice().Product);
+    }
+
+    [Theory]
+    [InlineData("My mascon")]
+    [InlineData("one handle mascon for nintendo switch")]
+    public void Any_other_name_is_kept(string name)
+    {
+        var path = Path_("own-name.json");
+        File.WriteAllText(path, $$"""{ "ProductString": "{{name}}" }""");
+
+        Assert.Equal(name, Config.Load(path).ProductString);
+    }
+
+    [Fact]
     public void An_unreadable_file_raises_rather_than_starting_with_junk()
     {
         var path = Path_("broken.json");

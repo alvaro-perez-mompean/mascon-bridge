@@ -176,8 +176,29 @@ public sealed class Config
             return fresh;
         }
 
-        return JsonSerializer.Deserialize<Config>(File.ReadAllText(path), Opts)
-               ?? throw new InvalidDataException(Strings.ConfigUnreadable);
+        var cfg = JsonSerializer.Deserialize<Config>(File.ReadAllText(path), Opts)
+                  ?? throw new InvalidDataException(Strings.ConfigUnreadable);
+
+        cfg.ForgetLegacyProductString();
+        return cfg;
+    }
+
+    /// <summary>
+    /// The name the device used to announce, before it took its own. Releases from
+    /// then wrote it into the configuration, and a name stored there wins over the
+    /// default, so those files kept presenting the bridge as somebody else's product
+    /// long after the program stopped doing so.
+    /// </summary>
+    internal const string LegacyProductString = "One Handle MasCon for Nintendo Switch";
+
+    /// <summary>
+    /// Drops that one stale name, exactly as it was written. Any other name is
+    /// somebody's choice and stays.
+    /// </summary>
+    internal void ForgetLegacyProductString()
+    {
+        if (string.Equals(ProductString, LegacyProductString, StringComparison.Ordinal))
+            ProductString = null;
     }
 
     public void Save(string path)
