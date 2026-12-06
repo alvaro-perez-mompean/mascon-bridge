@@ -214,6 +214,11 @@ S = {
         "仮想マスコンを作成できませんでした。\n\n{0}: {1}\n\n"
         "権限の問題であれば、管理者として実行してください。",
     ),
+    "ErrorAlreadyRunning": (
+        "Another copy of mascon-bridge already has its virtual mascon running. "
+        "Stop that one first.",
+        "別の mascon-bridge がすでに仮想マスコンを動かしています。先にそちらを停止してください。",
+    ),
     "DialogSaveTitle": ("Save", "保存"),
     "DialogSaveFailed": (
         "Could not save:\n\n{0}",

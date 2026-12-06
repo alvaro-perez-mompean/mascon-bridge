@@ -285,6 +285,9 @@
 
 権限の問題であれば、管理者として実行してください。</value>
   </data>
+  <data name="ErrorAlreadyRunning" xml:space="preserve">
+    <value>別の mascon-bridge がすでに仮想マスコンを動かしています。先にそちらを停止してください。</value>
+  </data>
   <data name="DialogSaveTitle" xml:space="preserve">
     <value>保存</value>
   </data>
