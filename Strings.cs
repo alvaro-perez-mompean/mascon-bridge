@@ -109,6 +109,7 @@ public static class Strings
         "DialogCalibrationNoMovement",
         "DialogStartTitle",
         "DialogStartFailed",
+        "ErrorAlreadyRunning",
         "DialogSaveTitle",
         "DialogSaveFailed",
         "ConsoleUsage",
@@ -228,6 +229,7 @@ public static class Strings
     public static string DialogCalibrationNoMovement => Get(nameof(DialogCalibrationNoMovement));
     public static string DialogStartTitle => Get(nameof(DialogStartTitle));
     public static string DialogStartFailed => Get(nameof(DialogStartFailed));
+    public static string ErrorAlreadyRunning => Get(nameof(ErrorAlreadyRunning));
     public static string DialogSaveTitle => Get(nameof(DialogSaveTitle));
     public static string DialogSaveFailed => Get(nameof(DialogSaveFailed));
     public static string ConsoleUsage => Get(nameof(ConsoleUsage));

@@ -19,6 +19,10 @@ using MasconBridge;
 // file is missing.
 // --config <path> overrides where the settings live, for anyone keeping several
 // setups or working in a source tree. Everything else uses %APPDATA%.
+// The console modes speak Japanese too, and the legacy code page turns every kana
+// into a question mark.
+Console.OutputEncoding = System.Text.Encoding.UTF8;
+
 string? explicitConfig = ExplicitConfigPath(args);
 string configPath = Config.Resolve(explicitConfig);
 
@@ -210,20 +214,41 @@ static int CmdTest(string configPath)
     var (vid, pid, product) = cfg.ResolveDevice();
     Console.WriteLine(string.Format(Strings.ConsoleCreatingDevice, vid, pid, product));
 
-    using var dev = new VirtualMascon(vid, pid, product);
+    VirtualMascon dev;
+    try
+    {
+        dev = new VirtualMascon(vid, pid, product);
+    }
+    catch (InvalidOperationException ex)
+    {
+        // Another copy already has the device: a sentence, not a stack trace.
+        Console.Error.WriteLine(ex.Message);
+        return 1;
+    }
+
+    using var _ = dev;
     Console.WriteLine(Strings.ConsoleTestReady);
     Console.WriteLine(Strings.ConsoleTestCycling);
     Console.WriteLine();
 
+    // Ctrl+C has to end the loop rather than the process: disposing the device is
+    // what puts the joystick names back.
+    var quit = new ManualResetEventSlim(false);
+    Console.CancelKeyPress += (_, e) => { e.Cancel = true; quit.Set(); };
+
     int i = 0;
-    while (true)
+    do
     {
         var (name, value) = Zuiki.Notches[i];
         dev.Submit(Zuiki.BuildReport(value, 0, Zuiki.HatCentered));
         Console.Write("\r" + string.Format(Strings.ConsoleTestNotch, name, value));
         i = (i + 1) % Zuiki.Notches.Length;
-        Thread.Sleep(1200);
     }
+    while (!quit.Wait(1200));
+
+    Console.WriteLine();
+    Console.WriteLine(Strings.ConsoleStopped);
+    return 0;
 }
 
 // -----------------------------------------------------------------------------
@@ -261,7 +286,15 @@ static int CmdRun(string configPath)
     Console.WriteLine();
 
     using var runner = new BridgeRunner(cfg);
-    runner.Start();
+    try
+    {
+        runner.Start();
+    }
+    catch (InvalidOperationException ex)
+    {
+        Console.Error.WriteLine(ex.Message);
+        return 1;
+    }
 
     var quit = new ManualResetEventSlim(false);
     Console.CancelKeyPress += (_, e) => { e.Cancel = true; quit.Set(); };

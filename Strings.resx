@@ -285,6 +285,9 @@ Check the device and the axis: move the handle and watch which of the six values
 
 If this is a permissions problem, run the program as administrator.</value>
   </data>
+  <data name="ErrorAlreadyRunning" xml:space="preserve">
+    <value>Another copy of mascon-bridge already has its virtual mascon running. Stop that one first.</value>
+  </data>
   <data name="DialogSaveTitle" xml:space="preserve">
     <value>Save</value>
   </data>
