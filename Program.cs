@@ -231,15 +231,24 @@ static int CmdTest(string configPath)
     Console.WriteLine(Strings.ConsoleTestCycling);
     Console.WriteLine();
 
+    // Ctrl+C has to end the loop rather than the process: disposing the device is
+    // what puts the joystick names back.
+    var quit = new ManualResetEventSlim(false);
+    Console.CancelKeyPress += (_, e) => { e.Cancel = true; quit.Set(); };
+
     int i = 0;
-    while (true)
+    do
     {
         var (name, value) = Zuiki.Notches[i];
         dev.Submit(Zuiki.BuildReport(value, 0, Zuiki.HatCentered));
         Console.Write("\r" + string.Format(Strings.ConsoleTestNotch, name, value));
         i = (i + 1) % Zuiki.Notches.Length;
-        Thread.Sleep(1200);
     }
+    while (!quit.Wait(1200));
+
+    Console.WriteLine();
+    Console.WriteLine(Strings.ConsoleStopped);
+    return 0;
 }
 
 // -----------------------------------------------------------------------------
